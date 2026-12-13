@@ -755,7 +755,7 @@ function renderItems(){
   $("#resCount").textContent = `${toAr(list.length)} تعديلات تنفع لها`;
   $("#items").innerHTML = list.map(i =>
     `<label class="item" for="it-${i.id}">
-       <span class="thumb${i.img?" photo":""}">${i.img ? `<img src="https:${esc(i.img)}_350x350.jpg" alt="${esc(i.name)}" loading="lazy">` : pic(IMG[i.id])}</span>
+       <span class="thumb${i.img?" photo":""}">${i.img ? `<img src="https:${esc(i.img)}_350x350.jpg" alt="${esc(i.name)}" loading="lazy" referrerpolicy="no-referrer">` : pic(IMG[i.id])}</span>
        <span class="ttl"><input type="checkbox" id="it-${i.id}" value="${i.id}"${cart.has(i.id)?" checked":""}><strong>${esc(i.name)}</strong></span><p>${esc(i.desc)}</p>
        <span class="tags"><span>${esc(i.cat)}</span><span class="need">${esc(i.inst ? "تركيب " + i.inst : "تركيب أفياش")}</span><span class="price">${i.price ? toAr(i.price) + " ريال" : "غير متوفر حاليًا · اسألنا"}</span></span>
      </label>`).join("");
@@ -829,6 +829,13 @@ $("#coForm").addEventListener("submit", e => {
 // يتربط ببوابة الدفع لما يتفعل الحساب
 function startPayment(amount, msg){ $("#coErr").textContent = "الدفع الإلكتروني ما تفعل للحين."; }
 $("#year").addEventListener("change", updateLink);
+// لو صورة ما حمّلت، نعيد المحاولة مرتين
+document.addEventListener("error", e => {
+  const im = e.target; if(!(im instanceof HTMLImageElement) || !im.closest("#items")) return;
+  const n = Number(im.dataset.retry||0); if(n >= 2) return;
+  im.dataset.retry = n+1;
+  setTimeout(() => { im.src = im.src.split("?")[0] + "?r=" + (n+1); }, 800*(n+1));
+}, true);
 renderBrands(); renderModels(); renderYears(); renderItems();
 
 // before / after
